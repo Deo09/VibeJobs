@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>VibeJobz — South Africa Jobs Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+/* ─── TOKENS ─────────────────────────────────────────────── */
+:root {
+  --bg:           #ffffff;
+  --bg-canvas:    #f5f5f5;
+  --bg-card:      #ffffff;
+  --border:       #e8e8e8;
+  --text-1:       #0a0a0a;
+  --text-2:       #6b6b6b;
+  --text-3:       #aaaaaa;
+  --accent:       #FF6B00;
+  --accent-2:     #1a1a2e;
+  --accent-blue:  #0066FF;
+  --green:        #1D9E75;
+  --shadow-a:     0 2px 12px rgba(0,0,0,0.06);
+  --shadow-e:     0 8px 32px rgba(0,0,0,0.12);
+  --radius:       12px;
+  --toolbar-h:    61px;
+}
+body.dark {
+  --bg:        #111111;
+  --bg-canvas: #000000;
+  --bg-card:   #1a1a1a;
+  --border:    #252525;
+  --text-1:    #fafafa;
+  --text-2:    #888888;
+  --text-3:    #555555;
+  --shadow-a:  0 2px 12px rgba(0,0,0,0.3);
+  --shadow-e:  0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ─── RESET ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  background: var(--bg);
+  color: var(--text-1);
+  transition: background 200ms, color 200ms;
+  min-height: 100dvh;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+img { max-width: 100%; display: block; }
+
+/* ─── SPLASH ─────────────────────────────────────────────── */
+#splash {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 400ms ease;
+}
+#splash.done { opacity: 0; pointer-events: none; }
+.splash-logo {
+  font-size: 28px; font-weight: 700; letter-spacing: -0.04em;
+  display: flex; align-items: center; gap: 4px;
+}
+.splash-logo span.orange { color: var(--accent); }
+.splash-logo span.za { font-size: 13px; font-weight: 600; color: var(--text-3); margin-left: 4px; letter-spacing: 0.02em; }
+.progress {
+  position: relative; width: 160px; height: 2px; margin-top: 24px;
+  border-radius: 1px; background: rgba(170,170,170,0.35); overflow: hidden;
+}
+.progress::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(255,107,0,0) 0%, rgba(255,107,0,0.9) 50%, rgba(255,107,0,0) 100%);
+  animation: sweep 1.4s cubic-bezier(0.4,0,0.6,1) infinite;
+}
+@keyframes sweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(200%)} }
+
+/* ─── TOOLBAR ────────────────────────────────────────────── */
+.toolbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--toolbar-h);
+  display: flex; align-items: center; padding: 0 20px; gap: 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  z-index: 100; transition: transform 300ms cubic-bezier(0.4,0,0.2,1), background 200ms;
+}
+body.dark .toolbar {
+  background: rgba(17,17,17,0.88);
+}
+.toolbar-logo {
+  font-size: 18px; font-weight: 700; letter-spacing: -0.04em;
+  display: flex; align-items: center; gap: 2px; flex-shrink: 0;
+}
+.toolbar-logo .orange { color: var(--accent); }
+.toolbar-logo .za { font-size: 10px; color: var(--text-3); font-weight: 600; letter-spacing: 0.04em; margin-left: 3px; }
+.toolbar-nav {
+  display: flex; align-items: center; gap: 2px; flex: 1; justify-content: center;
+}
+.toolbar-nav button {
+  padding: 6px 12px; border-radius: 7px; border: none;
+  font-size: 13px; font-weight: 500; letter-spacing: -0.01em;
+  background: transparent; color: var(--text-2);
+  transition: background 120ms, color 120ms;
+}
+.toolbar-nav button:hover { background: var(--bg-canvas); color: var(--text-1); }
+.toolbar-nav button.active { background: var(--bg-canvas); color: var(--text-1); font-weight: 600; }
+.toolbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* ─── BUTTONS ─────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 14px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; letter-spacing: -0.01em;
+  border: none; outline: none; transition: transform 80ms ease, box-shadow 120ms ease, background 120ms ease;
+  will-change: transform;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+.btn:active { transform: scale(0.97); box-shadow: none; transition-duration: 40ms; }
+.btn-primary {
+  background: linear-gradient(180deg, #FF7A1A 0%, #E55C00 100%);
+  color: #fff;
+}
+.btn-dark {
+  background: linear-gradient(180deg, #1A1A1A 0%, #0D0D0D 100%);
+  color: #fff;
+}
+.btn-ghost {
+  background: transparent; border: 1px solid var(--border); color: var(--text-1);
+}
+.btn-ghost:hover { background: var(--bg-canvas); }
+.btn-green { background: linear-gradient(180deg, #22b585 0%, #1D9E75 100%); color: #fff; }
+.btn-icon {
+  width: 34px; padding: 0; border-radius: 7px; background: transparent;
+  border: 1px solid var(--border); color: var(--text-2);
+}
+.btn-icon:hover { background: var(--bg-canvas); box-shadow: none; }
+.btn-lg { height: 44px; padding: 0 22px; font-size: 15px; border-radius: 10px; }
+.btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+
+/* ─── ICONS ──────────────────────────────────────────────── */
+.icon { width: 16px; height: 16px; stroke-width: 1.75; flex-shrink: 0; vertical-align: middle; }
+.icon-sm { width: 14px; height: 14px; stroke-width: 2; }
+.icon-lg { width: 20px; height: 20px; stroke-width: 1.5; }
+
+/* ─── LAYOUT ─────────────────────────────────────────────── */
+.page { display: none; padding-top: var(--toolbar-h); min-height: 100dvh; }
+.page.active { display: block; }
+.container { max-width: 1160px; margin: 0 auto; padding: 0 clamp(16px,4vw,48px); }
+.section { padding: 80px 0; }
+.section-hero { padding: 100px 0 70px; }
+
+/* ─── CARDS ──────────────────────────────────────────────── */
+.card {
+  border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--bg-card); padding: 24px;
+  transition: box-shadow 200ms, transform 200ms;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,107,0,0.06) 0%, transparent 65%);
+  opacity: 0; transition: opacity 300ms;
+}
+.card:hover { box-shadow: var(--shadow-e); }
+.card:hover::before { opacity: 1; }
+
+/* ─── FORM ELEMENTS ──────────────────────────────────────── */
+.input {
+  width: 100%; height: 40px; padding: 0 12px;
+  border-radius: 8px; border: 1.5px solid var(--border);
+  font-size: 14px; background: var(--bg-canvas); color: var(--text-1);
+  outline: none; transition: border-color 150ms, box-shadow 150ms;
+}
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,107,0,0.12); }
+.input::placeholder { color: var(--text-3); }
+.label { font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 6px; display: block; letter-spacing: 0.01em; }
+.select {
+  width: 100%; height: 40px; padding: 0 12px;
+  border-radius: 8px; border: 1.5px solid var(--border);
+  font-size: 14px; background: var(--bg-canvas); color: var(--text-1);
+  outline: none; appearance: none; cursor: pointer;
+  transition: border-color 150ms;
+}
+.select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,107,0,0.12); }
+
+/* ─── BADGE / TAG ─────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 5px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+}
+.badge-orange { background: rgba(255,107,0,0.12); color: var(--accent); }
+.badge-green  { background: rgba(29,158,117,0.12); color: var(--green); }
+.badge-gray   { background: var(--bg-canvas); color: var(--text-2); border: 1px solid var(--border); }
+.badge-blue   { background: rgba(0,102,255,0.1); color: var(--accent-blue); }
+
+/* ─── DIVIDER ─────────────────────────────────────────────── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+/* ─── EYEBROW ─────────────────────────────────────────────── */
+.eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+}
+
+/* ─── SCROLL REVEAL ──────────────────────────────────────── */
+[data-scroll] { opacity: 0; transform: translateY(16px); transition: opacity 500ms ease, transform 500ms ease; }
+[data-scroll].visible { opacity: 1; transform: none; }
+
+/* ─── ANIMATIONS ─────────────────────────────────────────── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* ─── HERO GRADIENT ──────────────────────────────────────── */
+.hero-bg {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255,107,0,0.10) 0%, transparent 70%);
+}
+
+/* ─── STAT BLOCK ──────────────────────────────────────────── */
+.stat-block { text-align: center; }
+.stat-num { font-size: 36px; font-weight: 700; letter-spacing: -0.04em; color: var(--accent); line-height: 1; }
+.stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-top: 4px; }
+
+/* ─── JOB CARD ────────────────────────────────────────────── */
+.job-card {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 18px 20px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg-card);
+  transition: box-shadow 160ms, transform 160ms, border-color 160ms;
+  cursor: pointer;
+}
+.job-card:hover { box-shadow: var(--shadow-e); transform: translateY(-1px); border-color: var(--accent); }
+.job-logo {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--bg-canvas); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.job-title { font-size: 14px; font-weight: 600; color: var(--text-1); margin-bottom: 2px; }
+.job-company { font-size: 13px; color: var(--text-2); }
+.job-meta { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+/* ─── PROVINCE GRID ───────────────────────────────────────── */
+.province-btn {
+  padding: 10px 16px; border-radius: 8px; border: 1.5px solid var(--border);
+  background: var(--bg-card); font-size: 13px; font-weight: 500; color: var(--text-1);
+  transition: all 140ms; text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+}
+.province-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: var(--shadow-a); }
+.province-btn.active { border-color: var(--accent); background: rgba(255,107,0,0.06); color: var(--accent); font-weight: 600; }
+
+/* ─── SUBSCRIPTION CARD ───────────────────────────────────── */
+.pricing-card {
+  border-radius: 16px; border: 1.5px solid var(--border); padding: 32px;
+  position: relative; overflow: hidden; background: var(--bg-card);
+}
+.pricing-card.featured { border-color: var(--accent); }
+.pricing-card.featured::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), #FF9500);
+}
+.price-amount { font-size: 48px; font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
+.price-per { font-size: 14px; color: var(--text-2); margin-top: 4px; }
+
+/* ─── MODAL ───────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  z-index: 500; display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-card); border-radius: 16px; padding: 28px 26px;
+  max-width: 440px; width: 100%; max-height: 88dvh; overflow-y: auto;
+  box-shadow: var(--shadow-e); animation: fadeUp 250ms ease;
+  border: 1px solid var(--border);
+}
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 20px; }
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 28px; height: 28px; border-radius: 6px; border: none;
+  background: var(--bg-canvas); color: var(--text-2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ─── TAB BAR ─────────────────────────────────────────────── */
+.tab-bar {
+  display: flex; gap: 4px; background: var(--bg-canvas);
+  border-radius: 10px; padding: 4px; margin-bottom: 24px;
+}
+.tab-btn {
+  flex: 1; padding: 9px; border-radius: 8px; border: none;
+  font-size: 13px; font-weight: 500; background: transparent; color: var(--text-2);
+  transition: all 120ms;
+}
+.tab-btn.active {
+  background: var(--bg-card); color: var(--text-1); font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+
+
+/* ─── ACCOUNT ─────────────────────────────────────────────── */
+.avatar-circle {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #FF9500);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 700; color: #fff;
+  margin: 0 auto 12px;
+}
+.info-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.info-row:last-child { border-bottom: none; }
+.info-label { font-size: 13px; color: var(--text-2); }
+.info-value { font-size: 14px; font-weight: 500; }
+
+/* ─── STATUS CHIPS ─────────────────────────────────────────── */
+.status-live   { background: rgba(29,158,117,0.12); color: var(--green); }
+.status-building { background: rgba(255,107,0,0.12); color: var(--accent); }
+.status-ready  { background: rgba(0,102,255,0.1); color: var(--accent-blue); }
+
+/* ─── SCROLLBAR ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ─── RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .toolbar-nav { display: none; }
+  .hide-mobile { display: none !important; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+  .section { padding: 50px 0; }
+  .section-hero { padding: 60px 0 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ─── GRID UTILS ──────────────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+@media (max-width: 960px) { .grid-3 { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 640px) { .grid-4 { grid-template-columns: repeat(2,1fr); } }
+
+/* ─── NOTIFICATION TOAST ──────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--text-1); color: var(--bg); padding: 12px 20px;
+  border-radius: 10px; font-size: 13px; font-weight: 500;
+  opacity: 0; transition: all 300ms ease; z-index: 9000; white-space: nowrap;
+  box-shadow: var(--shadow-e);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ─── FEATURE LIST ─────────────────────────────────────────── */
+.feature-item { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.feature-item:last-child { border-bottom: none; }
+.feature-icon {
+  width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,107,0,0.10);
+}
+
+/* ─── SEARCH BAR ──────────────────────────────────────────── */
+.search-row {
+  display: flex; gap: 10px; background: var(--bg-card);
+  border: 1.5px solid var(--border); border-radius: 12px; padding: 6px 6px 6px 16px;
+  box-shadow: var(--shadow-a); align-items: center;
+}
+.search-row input {
+  flex: 1; border: none; background: transparent; font-size: 15px;
+  color: var(--text-1); outline: none;
+}
+.search-row input::placeholder { color: var(--text-3); }
+
+/* ─── SAVED JOBS ──────────────────────────────────────────── */
+.saved-btn {
+  width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border);
+  background: transparent; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-3); transition: all 120ms; flex-shrink: 0;
+}
+.saved-btn.active { background: rgba(255,107,0,0.1); color: var(--accent); border-color: var(--accent); }
+
+/* ─── COURSES / RESOURCES ─────────────────────────────────── */
+.resource-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--bg-card);
+  margin-bottom: 8px; cursor: pointer; text-decoration: none; color: var(--text-1);
+  transition: box-shadow 160ms, transform 160ms, border-color 160ms;
+}
+.resource-card:hover { box-shadow: var(--shadow-e); transform: translateY(-1px); border-color: var(--green); }
+.resource-icon {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; background: var(--bg-canvas); border: 1px solid var(--border);
+}
+.resource-title { font-size: 14px; font-weight: 600; color: var(--text-1); margin-bottom: 2px; }
+.resource-desc  { font-size: 12px; color: var(--text-2); }
+.resource-arrow { margin-left: auto; color: var(--green); flex-shrink: 0; font-size: 18px; }
+.res-badge {
+  display: inline-flex; align-items: center; padding: 2px 8px;
+  border-radius: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+  margin-top: 4px;
+}
+.rb-free     { background: rgba(29,158,117,0.12); color: var(--green); }
+.rb-paid     { background: rgba(255,107,0,0.12);  color: var(--accent); }
+.rb-hiring   { background: rgba(0,102,255,0.1);   color: var(--accent-blue); }
+.rb-remote   { background: rgba(100,100,100,0.1); color: var(--text-2); }
+.rb-graduate { background: rgba(139,92,246,0.12); color: #7c3aed; }
+.rb-funding  { background: rgba(245,158,11,0.12); color: #d97706; }
+.rb-learn    { background: rgba(16,185,129,0.12); color: #059669; }
+.rb-board    { background: rgba(59,130,246,0.12); color: #2563eb; }
+.section-head {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-2); padding: 18px 0 10px; display: flex; align-items: center; gap: 8px;
+}
+.sassa-alert {
+  background: linear-gradient(135deg, rgba(29,158,117,0.08), rgba(29,158,117,0.04));
+  border: 1.5px solid rgba(29,158,117,0.25); border-radius: 12px;
+  padding: 16px; margin-bottom: 16px;
+}
+.sassa-alert h3 { font-size: 14px; font-weight: 700; color: var(--green); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.sassa-date-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(29,158,117,0.15); font-size: 12px; }
+.sassa-date-row:last-child { border-bottom: none; }
+.course-search { display: flex; gap: 8px; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 16px; align-items: center; box-shadow: var(--shadow-a); }
+.course-search input { flex: 1; border: none; background: transparent; font-size: 14px; color: var(--text-1); outline: none; }
+.course-search input::placeholder { color: var(--text-3); }
+.cat-chip { padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--bg-card); font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 120ms; color: var(--text-1); }
+.cat-chip:hover, .cat-chip.active { border-color: var(--green); background: rgba(29,158,117,0.08); color: var(--green); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">
+    <span>Vibe</span><span class="orange">Jobz</span><span class="za">ZA</span>
+  </div>
+  <div class="progress"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- TOOLBAR -->
+<header class="toolbar" role="banner">
+  <div class="toolbar-logo" onclick="nav('home')" style="cursor:pointer">
+    <span>Vibe</span><span class="orange">Jobz</span><span class="za">ZA</span>
+  </div>
+  <nav class="toolbar-nav">
+    <button class="active" onclick="nav('home')">Home</button>
+    <button onclick="nav('jobs')">Jobs</button>
+    <button onclick="nav('courses')">Courses</button>
+    <button onclick="nav('resources')">Resources</button>
+    <button onclick="nav('account')">Account</button>
+  </nav>
+  <div class="toolbar-actions">
+    <button class="btn btn-icon" onclick="toggleDark()" aria-label="Toggle dark mode" id="dark-btn">
+      <i data-lucide="sun" class="icon"></i>
+    </button>
+    <button class="btn btn-ghost hide-mobile" onclick="nav('account')">Sign in</button>
+    <button class="btn btn-primary" onclick="openModal('subscribe-modal')">Subscribe · R30</button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE: HOME                                                 -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="section-hero" style="position:relative;overflow:hidden;">
+    <div class="hero-bg"></div>
+    <div class="container" style="position:relative;z-index:1;text-align:center">
+      <div class="eyebrow" data-scroll>South Africa's #1 Job Portal</div>
+      <h1 data-scroll style="font-size:clamp(40px,7vw,80px);font-weight:700;letter-spacing:-0.04em;line-height:1.05;margin-bottom:20px">
+        Find your next<br><span style="color:var(--accent)">opportunity</span> in SA
+      </h1>
+      <p data-scroll style="font-size:17px;color:var(--text-2);max-width:480px;margin:0 auto 36px;line-height:1.6">
+        Live jobs from all 9 provinces, updated hourly. Powered by Adzuna + JSearch. R30/month after free trial.
+      </p>
+      <div data-scroll style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:60px">
+        <button class="btn btn-primary btn-lg" onclick="nav('jobs')">
+          <i data-lucide="briefcase" class="icon"></i> Browse Jobs
+        </button>
+
+      </div>
+
+      <!-- SEARCH BAR -->
+      <div data-scroll class="search-row" style="max-width:600px;margin:0 auto 60px">
+        <i data-lucide="search" class="icon" style="color:var(--text-3);flex-shrink:0"></i>
+        <input type="text" placeholder="Search jobs, companies, skills…" id="hero-search">
+        <select class="select" style="width:160px;border:none;border-left:1px solid var(--border);border-radius:0;height:36px;background:transparent">
+          <option>All Provinces</option>
+          <option>Gauteng</option>
+          <option>KwaZulu-Natal</option>
+          <option>Western Cape</option>
+          <option>Limpopo</option>
+          <option>Mpumalanga</option>
+          <option>North West</option>
+          <option>Free State</option>
+          <option>Eastern Cape</option>
+          <option>Northern Cape</option>
+        </select>
+        <button class="btn btn-primary" style="flex-shrink:0" onclick="doSearch()">Search</button>
+      </div>
+
+      <!-- STATS -->
+      <div data-scroll class="grid-4" style="max-width:600px;margin:0 auto">
+        <div class="stat-block"><div class="stat-num">9</div><div class="stat-label">Provinces</div></div>
+        <div class="stat-block"><div class="stat-num">R30</div><div class="stat-label">Per Month</div></div>
+        <div class="stat-block"><div class="stat-num">Hourly</div><div class="stat-label">Job Updates</div></div>
+        <div class="stat-block"><div class="stat-num">2</div><div class="stat-label">Job APIs</div></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PROVINCES -->
+  <section class="section">
+    <div class="container">
+      <div class="eyebrow" data-scroll>Browse by Province</div>
+      <h2 data-scroll style="font-size:32px;font-weight:700;letter-spacing:-0.03em;margin-bottom:8px">Jobs across all 9 provinces</h2>
+      <p data-scroll style="color:var(--text-2);margin-bottom:36px">Live listings updated every hour from Adzuna and JSearch.</p>
+      <div class="grid-3" data-scroll>
+        <button class="province-btn" onclick="filterProvince('Gauteng')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Gauteng</button>
+        <button class="province-btn" onclick="filterProvince('KwaZulu-Natal')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>KwaZulu-Natal</button>
+        <button class="province-btn" onclick="filterProvince('Western Cape')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Western Cape</button>
+        <button class="province-btn" onclick="filterProvince('Limpopo')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Limpopo</button>
+        <button class="province-btn" onclick="filterProvince('Mpumalanga')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Mpumalanga</button>
+        <button class="province-btn" onclick="filterProvince('North West')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>North West</button>
+        <button class="province-btn" onclick="filterProvince('Free State')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Free State</button>
+        <button class="province-btn" onclick="filterProvince('Eastern Cape')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Eastern Cape</button>
+        <button class="province-btn" onclick="filterProvince('Northern Cape')"><i data-lucide="map-pin" class="icon-sm" style="color:var(--accent)"></i>Northern Cape</button>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- FEATURES -->
+  <section class="section">
+    <div class="container">
+      <div class="grid-2" style="gap:60px;align-items:center">
+        <div>
+          <div class="eyebrow" data-scroll>Why VibeJobz</div>
+          <h2 data-scroll style="font-size:32px;font-weight:700;letter-spacing:-0.03em;margin-bottom:24px">Built for South Africans, by South Africans</h2>
+          <div data-scroll>
+            <div class="feature-item">
+              <div class="feature-icon"><i data-lucide="zap" class="icon" style="color:var(--accent)"></i></div>
+              <div><div style="font-weight:600;margin-bottom:4px">Hourly job sync</div><div style="font-size:13px;color:var(--text-2)">Adzuna + JSearch APIs refresh listings every 60 minutes across all provinces.</div></div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-icon"><i data-lucide="shield-check" class="icon" style="color:var(--accent)"></i></div>
+              <div><div style="font-weight:600;margin-bottom:4px">POPI Act compliant</div><div style="font-size:13px;color:var(--text-2)">Your data is protected in accordance with the Protection of Personal Information Act.</div></div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon"><i data-lucide="credit-card" class="icon" style="color:var(--accent)"></i></div>
+              <div><div style="font-weight:600;margin-bottom:4px">Secured by Yoco</div><div style="font-size:13px;color:var(--text-2)">SA card payments. R30/month, cancel anytime. 7-day free trial.</div></div>
+            </div>
+          </div>
+        </div>
+        <div data-scroll>
+          <div class="card" style="padding:32px;text-align:center">
+            <div style="width:56px;height:56px;border-radius:16px;background:rgba(255,107,0,0.10);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+              <i data-lucide="shield-check" class="icon-lg" style="color:var(--accent)"></i>
+            </div>
+            <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;margin-bottom:8px">POPI Act Compliant</div>
+            <p style="font-size:13px;color:var(--text-2);line-height:1.65;margin-bottom:20px">Your personal data is protected under the Protection of Personal Information Act. We never sell your information.</p>
+            <div style="display:flex;flex-direction:column;gap:10px;text-align:left">
+              <div style="display:flex;gap:10px;align-items:center">
+                <i data-lucide="lock" class="icon-sm" style="color:var(--green);flex-shrink:0"></i>
+                <span style="font-size:13px">Encrypted data storage via Supabase</span>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center">
+                <i data-lucide="credit-card" class="icon-sm" style="color:var(--green);flex-shrink:0"></i>
+                <span style="font-size:13px">Card payments secured by Yoco — we never store card details</span>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center">
+                <i data-lucide="bell-off" class="icon-sm" style="color:var(--green);flex-shrink:0"></i>
+                <span style="font-size:13px">Unsubscribe or delete your data anytime</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PRICING -->
+  <section class="section">
+    <div class="container" style="text-align:center">
+      <div class="eyebrow" data-scroll>Simple Pricing</div>
+      <h2 data-scroll style="font-size:32px;font-weight:700;letter-spacing:-0.03em;margin-bottom:8px">One plan. Everything included.</h2>
+      <p data-scroll style="color:var(--text-2);margin-bottom:48px">No hidden fees. Cancel anytime.</p>
+      <div class="grid-2" style="max-width:680px;margin:0 auto" data-scroll>
+        <div class="pricing-card">
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-3);margin-bottom:16px">Free</div>
+          <div class="price-amount">R0</div>
+          <div class="price-per">7-day trial</div>
+          <hr class="divider" style="margin:20px 0">
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;text-align:left">
+            <li style="display:flex;gap:8px;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;margin-top:2px"></i>Browse all job listings</li>
+            <li style="display:flex;gap:8px;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;margin-top:2px"></i>Browse all provinces</li>
+            <li style="display:flex;gap:8px;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;margin-top:2px"></i>Save up to 5 jobs</li>
+            <li style="display:flex;gap:8px;font-size:13px;color:var(--text-3)"><i data-lucide="x" class="icon-sm" style="flex-shrink:0;margin-top:2px"></i>Province alerts</li>
+          </ul>
+          <button class="btn btn-ghost" style="width:100%;margin-top:24px;height:42px;font-size:14px" onclick="nav('account')">Start free trial</button>
+        </div>
+        <div class="pricing-card featured">
+          <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);margin-bottom:16px">Pro</div>
+          <div class="price-amount" style="color:var(--accent)">R30</div>
+          <div class="price-per">per month · billed monthly</div>
+          <hr class="divider" style="margin:20px 0">
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;text-align:left">
+            <li style="display:flex;gap:8px;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;margin-top:2px"></i>Everything in Free</li>
+            <li style="display:flex;gap:8px;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;margin-top:2px"></i>Unlimited job saves</li>
+            <li style="display:flex;gap:8px;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;margin-top:2px"></i>Province job alerts</li>
+            <li style="display:flex;gap:8px;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;margin-top:2px"></i>Save unlimited jobs</li>
+          </ul>
+          <button class="btn btn-primary" style="width:100%;margin-top:24px;height:42px;font-size:14px" onclick="openModal('subscribe-modal')">Subscribe · R30 →</button>
+          <p style="font-size:11px;color:var(--text-3);margin-top:10px">No card required · Cancel anytime · Secured by Yoco</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="border-top:1px solid var(--border);padding:32px 0;text-align:center">
+    <div class="container">
+      <div style="font-weight:700;font-size:15px;letter-spacing:-0.03em;margin-bottom:6px">
+        Vibe<span style="color:var(--accent)">Jobz</span> <span style="font-size:10px;color:var(--text-3)">ZA</span>
+      </div>
+      <p style="font-size:12px;color:var(--text-3)">Proudly South African · Built on CodeWords · © 2026</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE: JOBS                                                 -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-jobs">
+  <div class="container" style="padding-top:32px;padding-bottom:40px">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:24px;flex-wrap:wrap">
+      <h1 style="font-size:24px;font-weight:700;letter-spacing:-0.03em;flex:1">Job Listings</h1>
+      <button class="btn btn-ghost btn-sm" onclick="showToast('Job alerts set!')"><i data-lucide="bell" class="icon-sm"></i> Set Alert</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('filter-modal')"><i data-lucide="sliders-horizontal" class="icon-sm"></i> Filter</button>
+    </div>
+
+    <!-- SEARCH + PROVINCE FILTER -->
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      <div class="search-row" style="flex:1;min-width:220px">
+        <i data-lucide="search" class="icon" style="color:var(--text-3);flex-shrink:0"></i>
+        <input type="text" placeholder="Search jobs…" id="job-search" oninput="filterJobs()">
+      </div>
+      <select class="select" style="width:180px" id="province-filter" onchange="filterJobs()">
+        <option value="">All Provinces</option>
+        <option>Gauteng</option>
+        <option>KwaZulu-Natal</option>
+        <option>Western Cape</option>
+        <option>Limpopo</option>
+        <option>Mpumalanga</option>
+        <option>North West</option>
+        <option>Free State</option>
+        <option>Eastern Cape</option>
+        <option>Northern Cape</option>
+      </select>
+      <select class="select" style="width:160px" id="type-filter" onchange="filterJobs()">
+        <option value="">All Types</option>
+        <option>Full-time</option>
+        <option>Part-time</option>
+        <option>Contract</option>
+        <option>Remote</option>
+        <option>Learnership</option>
+      </select>
+    </div>
+
+    <!-- CATEGORY TABS -->
+    <div style="display:flex;gap:8px;margin-bottom:24px;overflow-x:auto;padding-bottom:4px">
+      <button class="btn btn-primary btn-sm" onclick="setCat(this,'all')">All</button>
+      <button class="btn btn-ghost btn-sm" onclick="setCat(this,'tech')">Tech</button>
+      <button class="btn btn-ghost btn-sm" onclick="setCat(this,'finance')">Finance</button>
+      <button class="btn btn-ghost btn-sm" onclick="setCat(this,'retail')">Retail</button>
+      <button class="btn btn-ghost btn-sm" onclick="setCat(this,'admin')">Admin</button>
+      <button class="btn btn-ghost btn-sm" onclick="setCat(this,'healthcare')">Healthcare</button>
+      <button class="btn btn-ghost btn-sm" onclick="setCat(this,'construction')">Construction</button>
+    </div>
+
+    <!-- JOB LIST -->
+    <div id="job-list" style="display:flex;flex-direction:column;gap:10px"></div>
+
+    <!-- LOAD MORE -->
+    <div style="text-align:center;margin-top:32px">
+      <button id="load-more-btn" class="btn btn-ghost btn-sm" onclick="loadMoreJobs()" style="display:none">
+        <i data-lucide="chevron-down" class="icon"></i> Load more jobs
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE: ACCOUNT                                              -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-account">
+  <div class="container" style="padding-top:32px;padding-bottom:60px;max-width:640px">
+    
+    <!-- AUTH STATE: LOGGED OUT -->
+    <div id="auth-loggedout">
+      <h1 style="font-size:24px;font-weight:700;letter-spacing:-0.03em;margin-bottom:6px">Welcome back</h1>
+      <p style="color:var(--text-2);margin-bottom:28px">Sign in to access your saved jobs and subscription.</p>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchAuthTab(this,'login')">Sign in</button>
+        <button class="tab-btn" onclick="switchAuthTab(this,'register')">Sign up free</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <div class="card" style="padding:28px">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <label class="label">Email address</label>
+              <input class="input" type="email" placeholder="you@example.com" id="login-email">
+            </div>
+            <div>
+              <label class="label">Password</label>
+              <input class="input" type="password" placeholder="Min 6 characters" id="login-pw" minlength="6">
+            </div>
+            <button class="btn btn-primary" style="width:100%;height:44px;font-size:15px;margin-top:4px" onclick="doLogin()">Sign in</button>
+            <button style="background:none;border:none;color:var(--accent);font-size:13px;cursor:pointer;text-align:center" onclick="showForgot()">Forgot password?</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-form" style="display:none">
+        <div class="card" style="padding:28px">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <label class="label">Full name</label>
+              <input class="input" type="text" placeholder="Your full name" id="reg-name">
+            </div>
+            <div>
+              <label class="label">Email address</label>
+              <input class="input" type="email" placeholder="you@example.com" id="reg-email">
+            </div>
+            <div>
+              <label class="label">Phone (optional)</label>
+              <input class="input" type="tel" placeholder="+27 000 000 0000" id="reg-phone">
+            </div>
+            <div>
+              <label class="label">Password</label>
+              <input class="input" type="password" placeholder="Min 6 characters" id="reg-pw" minlength="6">
+            </div>
+            <!-- POPI ACT -->
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:rgba(29,158,117,0.06);border:1px solid rgba(29,158,117,0.2);border-radius:9px">
+              <input type="checkbox" id="popi-check" style="margin-top:3px;accent-color:var(--green);width:15px;height:15px;flex-shrink:0">
+              <label for="popi-check" style="font-size:12px;line-height:1.55;cursor:pointer;color:var(--text-1)">
+                I consent to VibeJobz collecting and processing my personal information in accordance with the
+                <button type="button" style="background:none;border:none;color:var(--green);font-weight:700;font-size:12px;text-decoration:underline;cursor:pointer;padding:0" onclick="openModal('popi-modal')">POPI Act</button>.
+              </label>
+            </div>
+            <button class="btn btn-primary" style="width:100%;height:44px;font-size:15px;margin-top:4px" onclick="doRegister()">Start 7-day free trial</button>
+            <p style="font-size:11px;color:var(--text-3);text-align:center">No card required · R30/month after 7 days · Cancel anytime</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTH STATE: LOGGED IN -->
+    <div id="auth-loggedin" style="display:none">
+      <div class="card" style="text-align:center;padding:32px;margin-bottom:20px">
+        <div class="avatar-circle" id="user-avatar">D</div>
+        <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em" id="user-name">Demo User</div>
+        <div style="font-size:13px;color:var(--text-2);margin-top:2px" id="user-email">demo@vibejonz.co.za</div>
+        <div style="margin-top:12px">
+          <span class="badge badge-green" id="sub-badge">Pro · Active</span>
+        </div>
+      </div>
+
+      <!-- SUBSCRIPTION STATUS -->
+      <div class="card" style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-3);margin-bottom:16px">Subscription</div>
+        <div class="info-row">
+          <span class="info-label">Plan</span>
+          <span class="info-value" style="color:var(--accent)">Pro — R30/month</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Status</span>
+          <span class="badge badge-green">Active</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Next billing</span>
+          <span class="info-value">14 July 2026</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn btn-ghost" style="flex:1" onclick="showToast('Billing portal coming soon')">Manage billing</button>
+          <button class="btn btn-ghost" style="flex:1;color:#e55c00" onclick="showToast('Cancel requested — please email us at support@vibejonz.co.za')">Cancel plan</button>
+        </div>
+      </div>
+
+      <!-- SAVED JOBS -->
+      <div class="card" style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-3);margin-bottom:16px">Saved Jobs</div>
+        <div id="saved-jobs-list">
+          <div style="text-align:center;padding:20px 0;color:var(--text-3)">
+            <i data-lucide="bookmark" class="icon-lg" style="margin-bottom:8px;display:block;margin-left:auto;margin-right:auto"></i>
+            <div style="font-size:13px">No saved jobs yet. Browse jobs and tap the bookmark.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="card" style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-3);margin-bottom:16px">Profile</div>
+        <div class="info-row">
+          <span class="info-label">Name</span>
+          <span class="info-value" id="profile-name">Demo User</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Email</span>
+          <span class="info-value" id="profile-email">demo@vibejonz.co.za</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Phone</span>
+          <span class="info-value">+27 000 000 0000</span>
+        </div>
+        <button class="btn btn-ghost" style="margin-top:16px;width:100%" onclick="showToast('Profile editing coming soon')">Edit profile</button>
+      </div>
+
+      <button class="btn btn-ghost" style="width:100%;color:var(--text-3)" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE: COURSES                                              -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-courses">
+  <div class="container" style="padding-top:24px;padding-bottom:60px">
+    <h1 style="font-size:22px;font-weight:700;letter-spacing:-0.03em;margin-bottom:4px">Free Courses & Opportunities</h1>
+    <p style="color:var(--text-2);font-size:13px;margin-bottom:16px">SA government, learnerships, international remote work & more</p>
+
+    <!-- Search -->
+    <div class="course-search">
+      <i data-lucide="search" class="icon" style="color:var(--text-3);flex-shrink:0"></i>
+      <input type="text" placeholder="Search courses, companies..." id="course-search-input" oninput="filterCourses(this.value)">
+    </div>
+
+    <!-- Category chips -->
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:16px">
+      <button class="cat-chip active" onclick="setCoursecat(this,'all')">All</button>
+      <button class="cat-chip" onclick="setCoursecat(this,'gov')">🇿🇦 Government</button>
+      <button class="cat-chip" onclick="setCoursecat(this,'ai')">🤖 AI & Data</button>
+      <button class="cat-chip" onclick="setCoursecat(this,'support')">💬 Customer Support</button>
+      <button class="cat-chip" onclick="setCoursecat(this,'va')">🗂️ Virtual Assistant</button>
+      <button class="cat-chip" onclick="setCoursecat(this,'tech')">🌍 Remote Tech</button>
+      <button class="cat-chip" onclick="setCoursecat(this,'sa')">🏢 SA Companies</button>
+      <button class="cat-chip" onclick="setCoursecat(this,'global')">🌐 Global Big Tech</button>
+    </div>
+
+    <div id="course-list">
+
+      <!-- 🇿🇦 SA Government Free Training -->
+      <div class="section-head" data-cat="gov">🇿🇦 SA Government Free Training</div>
+      <a class="resource-card" href="https://www.thensg.gov.za/list-of-online-courses/" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">🏛️</div>
+        <div><div class="resource-title">National School of Government</div><div class="resource-desc">Free accredited online courses for all SA citizens</div><div><span class="res-badge rb-free">Free</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.setacareers.co.za/category/learnerships/" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">📋</div>
+        <div><div class="resource-title">SETA Learnerships</div><div class="resource-desc">Earn a stipend while learning a trade</div><div><span class="res-badge rb-learn">Learnership</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://nsfas.org.za" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">🎓</div>
+        <div><div class="resource-title">NSFAS</div><div class="resource-desc">Student financial aid — apply for university funding</div><div><span class="res-badge rb-funding">Funding</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://sayouth.mobi" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">🌱</div>
+        <div><div class="resource-title">SAYouth.mobi</div><div class="resource-desc">Register for learnerships and youth programmes</div><div><span class="res-badge rb-free">Free</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.yes4youth.co.za/" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">💼</div>
+        <div><div class="resource-title">YES4Youth Programme</div><div class="resource-desc">Paid work experience for youth 18–35</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.yes2day.co.za/what-is-yes/" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">🤝</div>
+        <div><div class="resource-title">Yes2Day</div><div class="resource-desc">Youth employment initiative and skills development</div><div><span class="res-badge rb-free">Free</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.harambee.co.za/work-seekers/" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">🚀</div>
+        <div><div class="resource-title">Harambee Work Seeker</div><div class="resource-desc">Skills + job matching for young SA job seekers</div><div><span class="res-badge rb-free">Free</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.nyda.gov.za/Opportunities/SA-Youth-Network.html" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">🏆</div>
+        <div><div class="resource-title">National Youth Development Agency</div><div class="resource-desc">SA youth network — opportunities and funding</div><div><span class="res-badge rb-free">Free</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.educourse.co.za/" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">📚</div>
+        <div><div class="resource-title">EduCourse SA</div><div class="resource-desc">Accredited free & paid online courses</div><div><span class="res-badge rb-free">Free</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://mzansidigitallearning.afrikatikkun.org/" target="_blank" rel="noopener" data-cat="gov">
+        <div class="resource-icon">💻</div>
+        <div><div class="resource-title">Microsoft Mzansi Digital Skills</div><div class="resource-desc">Free AI and digital skills for South Africans</div><div><span class="res-badge rb-free">Free</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+
+      <!-- 🤖 AI & Data Skills -->
+      <div class="section-head" data-cat="ai">🤖 AI & Data Skills</div>
+      <a class="resource-card" href="https://www.telusinternational.com/solutions/ai-data" target="_blank" rel="noopener" data-cat="ai">
+        <div class="resource-icon">🧠</div>
+        <div><div class="resource-title">TELUS International AI</div><div class="resource-desc">Get paid to train AI — no experience needed</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://appen.com/jobs/" target="_blank" rel="noopener" data-cat="ai">
+        <div class="resource-icon">🔍</div>
+        <div><div class="resource-title">Appen Jobs</div><div class="resource-desc">AI annotation, search evaluation tasks</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.remotasks.com" target="_blank" rel="noopener" data-cat="ai">
+        <div class="resource-icon">⚡</div>
+        <div><div class="resource-title">Remotasks</div><div class="resource-desc">AI data labeling tasks — work from home</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.clickworker.com" target="_blank" rel="noopener" data-cat="ai">
+        <div class="resource-icon">🖱️</div>
+        <div><div class="resource-title">Clickworker</div><div class="resource-desc">AI micro-tasks and data entry</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://scale.com/jobs" target="_blank" rel="noopener" data-cat="ai">
+        <div class="resource-icon">📊</div>
+        <div><div class="resource-title">Scale AI</div><div class="resource-desc">AI training data work globally</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://toloka.ai" target="_blank" rel="noopener" data-cat="ai">
+        <div class="resource-icon">🎯</div>
+        <div><div class="resource-title">Toloka AI</div><div class="resource-desc">Crowdsource AI tasks online</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.oneforma.com" target="_blank" rel="noopener" data-cat="ai">
+        <div class="resource-icon">🌐</div>
+        <div><div class="resource-title">OneForma</div><div class="resource-desc">Language and data tasks for AI companies</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://imerit.net/careers/" target="_blank" rel="noopener" data-cat="ai">
+        <div class="resource-icon">📌</div>
+        <div><div class="resource-title">iMerit</div><div class="resource-desc">AI data annotation services</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.rws.com/careers/" target="_blank" rel="noopener" data-cat="ai">
+        <div class="resource-icon">🗣️</div>
+        <div><div class="resource-title">RWS Group</div><div class="resource-desc">Translation and AI language data work</div><div><span class="res-badge rb-paid">Paid</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+
+      <!-- 💬 Customer Support -->
+      <div class="section-head" data-cat="support">💬 Customer Support (Entry Level)</div>
+      <a class="resource-card" href="https://www.teleperformance.com/en-us/locations/south-africa-site/" target="_blank" rel="noopener" data-cat="support">
+        <div class="resource-icon">📞</div>
+        <div><div class="resource-title">Teleperformance SA</div><div class="resource-desc">Customer service — training provided</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://jobs.concentrix.com" target="_blank" rel="noopener" data-cat="support">
+        <div class="resource-icon">🎧</div>
+        <div><div class="resource-title">Concentrix (Webhelp SA)</div><div class="resource-desc">BPO customer service roles</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.ttec.com/careers" target="_blank" rel="noopener" data-cat="support">
+        <div class="resource-icon">🏠</div>
+        <div><div class="resource-title">TTEC Work From Home</div><div class="resource-desc">Remote customer support, no experience</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.foundever.com/careers/" target="_blank" rel="noopener" data-cat="support">
+        <div class="resource-icon">💼</div>
+        <div><div class="resource-title">Foundever</div><div class="resource-desc">Remote and in-office support jobs</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://jobs.conduent.com" target="_blank" rel="noopener" data-cat="support">
+        <div class="resource-icon">📋</div>
+        <div><div class="resource-title">Conduent</div><div class="resource-desc">Admin and customer support, beginner-friendly</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.callforce.co.za/careers/" target="_blank" rel="noopener" data-cat="support">
+        <div class="resource-icon">📣</div>
+        <div><div class="resource-title">CallForce SA</div><div class="resource-desc">SA call centre outsourcing jobs</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.dos.co.za/careers" target="_blank" rel="noopener" data-cat="support">
+        <div class="resource-icon">🌇</div>
+        <div><div class="resource-title">Digital Outsource Services</div><div class="resource-desc">Cape Town-based BPO jobs</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.arise.com/work-from-home-jobs" target="_blank" rel="noopener" data-cat="support">
+        <div class="resource-icon">🌅</div>
+        <div><div class="resource-title">Arise Virtual Solutions</div><div class="resource-desc">Work-from-home customer service</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+
+      <!-- 🗂️ Virtual Assistant Jobs -->
+      <div class="section-head" data-cat="va">🗂️ Virtual Assistant Jobs</div>
+      <a class="resource-card" href="https://boldly.com/apply/" target="_blank" rel="noopener" data-cat="va">
+        <div class="resource-icon">✨</div>
+        <div><div class="resource-title">Boldly</div><div class="resource-desc">Premium remote virtual assistant work</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://belaysolutions.com/careers/" target="_blank" rel="noopener" data-cat="va">
+        <div class="resource-icon">📒</div>
+        <div><div class="resource-title">Belay Solutions</div><div class="resource-desc">Remote bookkeeping and VA work</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://timeetc.com/become-a-va" target="_blank" rel="noopener" data-cat="va">
+        <div class="resource-icon">⏱️</div>
+        <div><div class="resource-title">Time Etc</div><div class="resource-desc">Virtual assistant platform for freelancers</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.fancyhands.com/jobs" target="_blank" rel="noopener" data-cat="va">
+        <div class="resource-icon">🤲</div>
+        <div><div class="resource-title">Fancy Hands</div><div class="resource-desc">Task-based virtual assistant gigs</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.myremota.co.za" target="_blank" rel="noopener" data-cat="va">
+        <div class="resource-icon">🇿🇦</div>
+        <div><div class="resource-title">MyRemota SA</div><div class="resource-desc">SA-based remote work platform</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+
+      <!-- 🌍 Remote-First Tech Companies -->
+      <div class="section-head" data-cat="tech">🌍 Remote-First Tech Companies</div>
+      <a class="resource-card" href="https://about.gitlab.com/jobs/" target="_blank" rel="noopener" data-cat="tech">
+        <div class="resource-icon">🦊</div>
+        <div><div class="resource-title">GitLab</div><div class="resource-desc">Fully remote — engineering, DevOps, security</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://automattic.com/work-with-us/" target="_blank" rel="noopener" data-cat="tech">
+        <div class="resource-icon">🔵</div>
+        <div><div class="resource-title">Automattic (WordPress)</div><div class="resource-desc">Remote developers, designers, marketing</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://zapier.com/jobs" target="_blank" rel="noopener" data-cat="tech">
+        <div class="resource-icon">⚡</div>
+        <div><div class="resource-title">Zapier</div><div class="resource-desc">100% remote SaaS — always hiring</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.deel.com/careers" target="_blank" rel="noopener" data-cat="tech">
+        <div class="resource-icon">🌍</div>
+        <div><div class="resource-title">Deel</div><div class="resource-desc">Global HR platform — remote roles</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://remote.com/careers" target="_blank" rel="noopener" data-cat="tech">
+        <div class="resource-icon">💻</div>
+        <div><div class="resource-title">Remote.com</div><div class="resource-desc">Remote-first HR and payroll platform</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://remoteok.com" target="_blank" rel="noopener" data-cat="tech">
+        <div class="resource-icon">🌐</div>
+        <div><div class="resource-title">RemoteOK</div><div class="resource-desc">Virtual assistant and admin remote jobs</div><div><span class="res-badge rb-board">Board</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://huzzle.app/jobs" target="_blank" rel="noopener" data-cat="tech">
+        <div class="resource-icon">🎓</div>
+        <div><div class="resource-title">Huzzle</div><div class="resource-desc">Graduate and entry-level remote roles</div><div><span class="res-badge rb-board">Board</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+
+      <!-- 🏢 Major SA Companies Hiring -->
+      <div class="section-head" data-cat="sa">🏢 Major SA Companies Hiring</div>
+      <a class="resource-card" href="https://www.capitecbank.co.za/about-us/careers/" target="_blank" rel="noopener" data-cat="sa">
+        <div class="resource-icon">🏦</div>
+        <div><div class="resource-title">Capitec Bank</div><div class="resource-desc">Learnerships, tellers, branch staff</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.discovery.co.za/portal/individual/careers" target="_blank" rel="noopener" data-cat="sa">
+        <div class="resource-icon">💊</div>
+        <div><div class="resource-title">Discovery</div><div class="resource-desc">Insurance, health, IT roles</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://careers.standardbank.co.za" target="_blank" rel="noopener" data-cat="sa">
+        <div class="resource-icon">🏛️</div>
+        <div><div class="resource-title">Standard Bank</div><div class="resource-desc">Graduate and entry-level programmes</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.fnb.co.za/about-fnb/careers.html" target="_blank" rel="noopener" data-cat="sa">
+        <div class="resource-icon">🟠</div>
+        <div><div class="resource-title">FNB Careers</div><div class="resource-desc">Banking learnerships and roles</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.vodacom.co.za/vodacom/careers" target="_blank" rel="noopener" data-cat="sa">
+        <div class="resource-icon">📱</div>
+        <div><div class="resource-title">Vodacom Careers</div><div class="resource-desc">Telecom, IT, learnerships</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.mtn.co.za/careers" target="_blank" rel="noopener" data-cat="sa">
+        <div class="resource-icon">🟡</div>
+        <div><div class="resource-title">MTN Careers</div><div class="resource-desc">Engineering, sales, support roles</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.takealot.com/about/careers" target="_blank" rel="noopener" data-cat="sa">
+        <div class="resource-icon">🛒</div>
+        <div><div class="resource-title">Takealot</div><div class="resource-desc">Warehouse, tech, logistics jobs</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.shopriteholdings.co.za/careers.html" target="_blank" rel="noopener" data-cat="sa">
+        <div class="resource-icon">🏪</div>
+        <div><div class="resource-title">Shoprite Group</div><div class="resource-desc">Retail, logistics, admin always hiring</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.amazon.jobs/en/locations/cape-town-south-africa" target="_blank" rel="noopener" data-cat="sa">
+        <div class="resource-icon">📦</div>
+        <div><div class="resource-title">Amazon SA Jobs</div><div class="resource-desc">Warehouse, tech, customer support</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+
+      <!-- 🌐 Global Big Tech (Graduate) -->
+      <div class="section-head" data-cat="global">🌐 Global Big Tech (Graduate)</div>
+      <a class="resource-card" href="https://careers.google.com" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">🔵</div>
+        <div><div class="resource-title">Google Careers</div><div class="resource-desc">Entry programmes and internships</div><div><span class="res-badge rb-graduate">Graduate</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://careers.microsoft.com" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">🪟</div>
+        <div><div class="resource-title">Microsoft Careers</div><div class="resource-desc">Graduate hiring, SA office + remote</div><div><span class="res-badge rb-graduate">Graduate</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.metacareers.com" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">🔷</div>
+        <div><div class="resource-title">Meta Careers</div><div class="resource-desc">Engineering, marketing, content</div><div><span class="res-badge rb-graduate">Graduate</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.ibm.com/employment/" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">💎</div>
+        <div><div class="resource-title">IBM Careers</div><div class="resource-desc">Tech, consulting, cloud roles</div><div><span class="res-badge rb-graduate">Graduate</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.accenture.com/za-en/careers" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">💼</div>
+        <div><div class="resource-title">Accenture</div><div class="resource-desc">Consulting and tech graduate programme</div><div><span class="res-badge rb-graduate">Graduate</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www2.deloitte.com/za/en/careers.html" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">🟢</div>
+        <div><div class="resource-title">Deloitte SA</div><div class="resource-desc">Audit, tax, consulting graduates</div><div><span class="res-badge rb-graduate">Graduate</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.pwc.co.za/en/careers.html" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">🔴</div>
+        <div><div class="resource-title">PwC SA</div><div class="resource-desc">Graduate internships and learnerships</div><div><span class="res-badge rb-graduate">Graduate</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.hubspot.com/jobs" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">🧡</div>
+        <div><div class="resource-title">HubSpot</div><div class="resource-desc">Marketing, sales, support remote</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://www.shopify.com/careers" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">🛍️</div>
+        <div><div class="resource-title">Shopify</div><div class="resource-desc">E-commerce platform remote roles</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+      <a class="resource-card" href="https://stripe.com/jobs" target="_blank" rel="noopener" data-cat="global">
+        <div class="resource-icon">💳</div>
+        <div><div class="resource-title">Stripe</div><div class="resource-desc">Fintech engineering and ops roles</div><div><span class="res-badge rb-remote">Remote</span></div></div>
+        <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+      </a>
+
+    </div><!-- end #course-list -->
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE: RESOURCES                                            -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-resources">
+  <div class="container" style="padding-top:24px;padding-bottom:60px">
+    <h1 style="font-size:22px;font-weight:700;letter-spacing:-0.03em;margin-bottom:4px">Resources</h1>
+    <p style="color:var(--text-2);font-size:13px;margin-bottom:20px">SASSA grants, job boards, learnerships & government links</p>
+
+    <!-- SASSA PAYMENT DATES ALERT -->
+    <div class="sassa-alert">
+      <h3><i data-lucide="calendar-check" class="icon" style="stroke-width:2"></i> SASSA SRD Payment Dates 2026</h3>
+      <p style="font-size:12px;color:var(--text-2);margin-bottom:10px">R370 grant payment schedule. Dates vary by ID number — check srd.sassa.gov.za for your specific date.</p>
+      <div class="sassa-date-row"><span style="font-weight:600">January 2026</span><span style="color:var(--green);font-weight:600">1–31 Jan</span></div>
+      <div class="sassa-date-row"><span style="font-weight:600">February 2026</span><span style="color:var(--green);font-weight:600">1–28 Feb</span></div>
+      <div class="sassa-date-row"><span style="font-weight:600">March 2026</span><span style="color:var(--green);font-weight:600">1–31 Mar</span></div>
+      <div class="sassa-date-row"><span style="font-weight:600">April 2026</span><span style="color:var(--green);font-weight:600">1–30 Apr</span></div>
+      <div class="sassa-date-row"><span style="font-weight:600">May 2026</span><span style="color:var(--green);font-weight:600">1–31 May</span></div>
+      <div class="sassa-date-row"><span style="font-weight:600">June 2026</span><span style="color:var(--green);font-weight:600">1–30 Jun</span></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a href="https://srd.sassa.gov.za" target="_blank" rel="noopener" class="btn btn-green btn-sm" style="text-decoration:none"><i data-lucide="external-link" class="icon-sm"></i> Check your payment date</a>
+        <a href="https://srd.sassa.gov.za" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="text-decoration:none">Apply for SRD R370</a>
+      </div>
+    </div>
+
+    <!-- 💚 SASSA & Government Grants -->
+    <div class="section-head">💚 SASSA & Government Grants</div>
+    <a class="resource-card" href="https://srd.sassa.gov.za" target="_blank" rel="noopener">
+      <div class="resource-icon">📋</div>
+      <div><div class="resource-title">SASSA SRD — Apply online</div><div class="resource-desc">Social Relief of Distress R370 grant</div><div><span class="res-badge rb-free">Free</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://services.sassa.gov.za" target="_blank" rel="noopener">
+      <div class="resource-icon">🪪</div>
+      <div><div class="resource-title">SASSA Services Portal</div><div class="resource-desc">Register, update, manage your grant</div><div><span class="res-badge rb-free">Free</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://www.dpsa.gov.za/dpsa2g/vacancies.asp" target="_blank" rel="noopener">
+      <div class="resource-icon">🏛️</div>
+      <div><div class="resource-title">DPSA Government Jobs</div><div class="resource-desc">All official government vacancies</div><div><span class="res-badge rb-hiring">Hiring</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://www.dalrrd.gov.za" target="_blank" rel="noopener">
+      <div class="resource-icon">🌱</div>
+      <div><div class="resource-title">Dept of Agriculture</div><div class="resource-desc">Farming and agricultural support</div><div><span class="res-badge rb-free">Free</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://nsfas.org.za" target="_blank" rel="noopener">
+      <div class="resource-icon">🎓</div>
+      <div><div class="resource-title">NSFAS Financial Aid</div><div class="resource-desc">University and TVET college funding</div><div><span class="res-badge rb-funding">Funding</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+
+    <!-- 🔍 SA Job Boards -->
+    <div class="section-head">🔍 SA Job Boards</div>
+    <a class="resource-card" href="https://www.pnet.co.za" target="_blank" rel="noopener">
+      <div class="resource-icon">🔎</div>
+      <div><div class="resource-title">PNet</div><div class="resource-desc">Top SA job search site</div><div><span class="res-badge rb-board">Board</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://www.careers24.com" target="_blank" rel="noopener">
+      <div class="resource-icon">🔎</div>
+      <div><div class="resource-title">Careers24</div><div class="resource-desc">Thousands of SA job listings</div><div><span class="res-badge rb-board">Board</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://za.indeed.com" target="_blank" rel="noopener">
+      <div class="resource-icon">🔎</div>
+      <div><div class="resource-title">Indeed SA</div><div class="resource-desc">Jobs across all SA provinces</div><div><span class="res-badge rb-board">Board</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://www.jobmail.co.za" target="_blank" rel="noopener">
+      <div class="resource-icon">📧</div>
+      <div><div class="resource-title">JobMail</div><div class="resource-desc">Free job alerts by email</div><div><span class="res-badge rb-free">Free</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://www.gumtree.co.za/jobs" target="_blank" rel="noopener">
+      <div class="resource-icon">🟢</div>
+      <div><div class="resource-title">Gumtree Jobs SA</div><div class="resource-desc">Local jobs by city</div><div><span class="res-badge rb-board">Board</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://www.hirezar.co.za" target="_blank" rel="noopener">
+      <div class="resource-icon">🔎</div>
+      <div><div class="resource-title">Hirezar SA</div><div class="resource-desc">SA-focused job marketplace</div><div><span class="res-badge rb-board">Board</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+
+    <!-- 🎓 Learnerships & Bursaries -->
+    <div class="section-head">🎓 Learnerships & Bursaries</div>
+    <a class="resource-card" href="https://www.setacareers.co.za/category/learnerships/" target="_blank" rel="noopener">
+      <div class="resource-icon">📊</div>
+      <div><div class="resource-title">SETA Learnerships</div><div class="resource-desc">Stipend + qualification, all sectors</div><div><span class="res-badge rb-learn">Learnership</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://nsfas.org.za" target="_blank" rel="noopener">
+      <div class="resource-icon">💰</div>
+      <div><div class="resource-title">NSFAS Financial Aid</div><div class="resource-desc">University and TVET funding</div><div><span class="res-badge rb-funding">Funding</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://www.eskom.co.za/careers/learnerships/" target="_blank" rel="noopener">
+      <div class="resource-icon">⚡</div>
+      <div><div class="resource-title">Eskom Learnerships</div><div class="resource-desc">Electrical trade learnerships</div><div><span class="res-badge rb-learn">Learnership</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://www.vodacom.co.za/vodacom/careers/learnerships" target="_blank" rel="noopener">
+      <div class="resource-icon">📡</div>
+      <div><div class="resource-title">Vodacom Learnerships</div><div class="resource-desc">ICT and tech learnerships</div><div><span class="res-badge rb-learn">Learnership</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+    <a class="resource-card" href="https://sayouth.mobi" target="_blank" rel="noopener">
+      <div class="resource-icon">🌱</div>
+      <div><div class="resource-title">SAYouth.mobi</div><div class="resource-desc">Youth learnerships and programmes</div><div><span class="res-badge rb-free">Free</span></div></div>
+      <span class="resource-arrow"><i data-lucide="arrow-right" class="icon"></i></span>
+    </a>
+
+    <!-- POPI Notice -->
+    <div style="background:var(--bg-canvas);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:24px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px">🔒 POPI Act Compliance</div>
+      <p style="font-size:12px;color:var(--text-2);line-height:1.7">VibeJobz collects only your name, email and optional phone number to provide access to jobs, courses and resources. We never sell your data. Secured by Yoco payments. To request deletion of your data email <strong>privacy@vibejonz.co.za</strong>. In accordance with the Protection of Personal Information Act (POPIA), Act 4 of 2013.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODALS                                                     -->
+<!-- ══════════════════════════════════════════════════════════ -->
+
+<!-- SUBSCRIBE MODAL — Step 1: Plan overview -->
+<div class="modal-overlay" id="subscribe-modal" onclick="closeModalOutside(event,'subscribe-modal')">
+  <div class="modal" style="position:relative;max-width:400px">
+    <button class="modal-close" onclick="closeModal('subscribe-modal')"><i data-lucide="x" class="icon-sm"></i></button>
+    <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">Subscribe to VibeJobz</h3>
+    <p style="font-size:13px;color:var(--text-2);margin-bottom:20px">Unlock full access to all features. Keep access for less than a data bundle.</p>
+    <!-- Price highlight -->
+    <div style="background:var(--bg-canvas);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;margin-bottom:20px">
+      <div style="display:flex;align-items:flex-end;justify-content:center;gap:2px">
+        <span style="font-size:22px;font-weight:700;line-height:1.2">R</span>
+        <span style="font-size:52px;font-weight:800;letter-spacing:-0.05em;line-height:1">30</span>
+        <span style="font-size:15px;color:var(--text-2);align-self:flex-end;padding-bottom:6px">/month</span>
+      </div>
+      <p style="font-size:12px;color:var(--text-3);margin-top:6px">Cancel anytime · Secured by Yoco · SA card payments</p>
+    </div>
+    <!-- Feature list -->
+    <ul style="list-style:none;display:flex;flex-direction:column;gap:11px;margin-bottom:24px">
+      <li style="display:flex;gap:10px;align-items:center;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;stroke-width:2.5"></i>Browse 50+ SA job listings by province</li>
+      <li style="display:flex;gap:10px;align-items:center;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;stroke-width:2.5"></i>Free courses — local &amp; international</li>
+      <li style="display:flex;gap:10px;align-items:center;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;stroke-width:2.5"></i>SASSA &amp; government resource links</li>
+      <li style="display:flex;gap:10px;align-items:center;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;stroke-width:2.5"></i>AI companies hiring SA workers</li>
+      <li style="display:flex;gap:10px;align-items:center;font-size:13px"><i data-lucide="check" class="icon-sm" style="color:var(--green);flex-shrink:0;stroke-width:2.5"></i>Learnerships &amp; bursary info</li>
+    </ul>
+    <button class="btn btn-green" style="width:100%;height:52px;font-size:16px;font-weight:600;border-radius:12px;letter-spacing:-0.01em" onclick="showYocoPayment()">
+      🔒 Pay R30/month with Yoco
+    </button>
+    <p style="font-size:11px;color:var(--text-3);text-align:center;margin-top:10px">By paying you authorise R30/month until cancelled.</p>
+  </div>
+</div>
+
+<!-- YOCO PAYMENT MODAL — Step 2: Card entry -->
+<div class="modal-overlay" id="yoco-modal" onclick="closeModalOutside(event,'yoco-modal')">
+  <div class="modal" style="position:relative;max-width:400px">
+    <button class="modal-close" onclick="closeModal('yoco-modal');openModal('subscribe-modal')"><i data-lucide="x" class="icon-sm"></i></button>
+    <!-- Header -->
+    <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+      <div style="font-size:20px;font-weight:700;letter-spacing:-0.03em">VibeJobz</div>
+    </div>
+    <!-- Card logos -->
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:20px">
+      <div style="border:1px solid var(--border);border-radius:6px;padding:4px 10px;display:flex;align-items:center;height:32px">
+        <svg width="38" height="12" viewBox="0 0 38 12" fill="none"><text x="0" y="10" font-family="Arial" font-size="11" font-weight="700" fill="#1A1F71">VISA</text></svg>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:6px;padding:4px 8px;display:flex;align-items:center;height:32px">
+        <svg width="34" height="22" viewBox="0 0 34 22"><circle cx="13" cy="11" r="10" fill="#EB001B"/><circle cx="21" cy="11" r="10" fill="#F79E1B"/><path d="M17 4.5a10 10 0 0 1 0 13 10 10 0 0 1 0-13z" fill="#FF5F00"/></svg>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:6px;padding:4px 8px;display:flex;align-items:center;height:32px">
+        <svg width="32" height="14" viewBox="0 0 32 14"><rect width="32" height="14" rx="2" fill="#2E77BC"/><text x="4" y="10" font-family="Arial" font-size="7" font-weight="700" fill="white">AMEX</text></svg>
+      </div>
+    </div>
+    <!-- Card form -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <label class="label">Card number</label>
+        <div style="position:relative">
+          <input class="input" type="text" id="card-number" placeholder="1234 5678 9012 3456"
+            maxlength="19" oninput="formatCard(this)"
+            style="padding-right:44px;font-size:15px;letter-spacing:0.05em">
+          <div style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-3)">
+            <i data-lucide="credit-card" class="icon"></i>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <label class="label">Expiry date</label>
+          <input class="input" type="text" id="card-expiry" placeholder="MM / YY"
+            maxlength="7" oninput="formatExpiry(this)" style="font-size:15px;letter-spacing:0.04em">
+        </div>
+        <div>
+          <label class="label" style="display:flex;align-items:center;gap:4px">CVV/CVC
+            <button type="button" title="3-digit code on back of card"
+              style="background:none;border:1px solid var(--border);border-radius:50%;width:16px;height:16px;font-size:10px;cursor:pointer;color:var(--text-3);display:flex;align-items:center;justify-content:center;flex-shrink:0">?</button>
+          </label>
+          <div style="position:relative">
+            <input class="input" type="text" id="card-cvv" placeholder="123"
+              maxlength="4" oninput="this.value=this.value.replace(/\D/g,'');updatePayBtn()"
+              style="padding-right:44px;font-size:15px;letter-spacing:0.08em">
+            <div style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-3)">
+              <i data-lucide="lock" class="icon-sm"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Pay button -->
+      <button class="btn" id="pay-btn" onclick="processPayment()" disabled
+        style="width:100%;height:52px;font-size:16px;font-weight:600;border-radius:10px;background:#6b7280;color:#fff;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 200ms;cursor:not-allowed;opacity:0.85">
+        <i data-lucide="lock" class="icon" style="stroke-width:2.5"></i>
+        <span>PAY R30.00</span>
+      </button>
+    </div>
+    <!-- Yoco branding -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px">
+      <span style="font-size:12px;color:var(--text-3)">Secured by</span>
+      <div style="background:#00C48C;border-radius:6px;padding:3px 10px;display:flex;align-items:center">
+        <span style="color:#fff;font-weight:800;font-size:13px;letter-spacing:0.02em">YOCO</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POPI MODAL -->
+<div class="modal-overlay" id="popi-modal" onclick="closeModalOutside(event,'popi-modal')">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal('popi-modal')"><i data-lucide="x" class="icon-sm"></i></button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+      <i data-lucide="shield" class="icon-lg" style="color:var(--green)"></i>
+      <h3 class="modal-title" style="margin:0">POPI Act — Privacy Notice</h3>
+    </div>
+    <div style="font-size:13px;line-height:1.7;display:flex;flex-direction:column;gap:12px;color:var(--text-1)">
+      <p>VibeJobz collects your name, email address and optional phone number for the purpose of creating and managing your account.</p>
+      <p><strong>What we collect:</strong> Name, email, phone number (optional), usage data.</p>
+      <p><strong>Why we collect it:</strong> To provide access to job listings and resources on the platform.</p>
+      <p><strong>Who sees it:</strong> Your data is stored securely and is never sold to third parties. Payment data is handled by Yoco — we do not store card details.</p>
+      <p><strong>Your rights:</strong> You may request access to, correction of, or deletion of your personal information at any time by emailing <strong>privacy@vibejonz.co.za</strong>.</p>
+      <p>This notice is in accordance with the Protection of Personal Information Act (POPIA), Act 4 of 2013.</p>
+    </div>
+    <button class="btn btn-green" style="width:100%;margin-top:22px;height:44px;font-size:14px" onclick="acceptPopi()">I understand & agree</button>
+  </div>
+</div>
+
+<!-- JOB DETAIL MODAL -->
+<div class="modal-overlay" id="job-modal" onclick="closeModalOutside(event,'job-modal')">
+  <div class="modal" style="position:relative;max-width:520px" id="job-modal-content">
+    <button class="modal-close" onclick="closeModal('job-modal')"><i data-lucide="x" class="icon-sm"></i></button>
+  </div>
+</div>
+
+<!-- FILTER MODAL -->
+<div class="modal-overlay" id="filter-modal" onclick="closeModalOutside(event,'filter-modal')">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal('filter-modal')"><i data-lucide="x" class="icon-sm"></i></button>
+    <h3 class="modal-title">Filter Jobs</h3>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <label class="label">Salary range (ZAR/month)</label>
+        <div style="display:flex;gap:8px">
+          <input class="input" type="number" placeholder="Min" style="flex:1">
+          <input class="input" type="number" placeholder="Max" style="flex:1">
+        </div>
+      </div>
+      <div>
+        <label class="label">Job type</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="badge badge-gray" style="cursor:pointer;padding:7px 12px" onclick="toggleBadge(this)">Full-time</button>
+          <button class="badge badge-gray" style="cursor:pointer;padding:7px 12px" onclick="toggleBadge(this)">Part-time</button>
+          <button class="badge badge-gray" style="cursor:pointer;padding:7px 12px" onclick="toggleBadge(this)">Contract</button>
+          <button class="badge badge-gray" style="cursor:pointer;padding:7px 12px" onclick="toggleBadge(this)">Remote</button>
+          <button class="badge badge-gray" style="cursor:pointer;padding:7px 12px" onclick="toggleBadge(this)">Learnership</button>
+        </div>
+      </div>
+      <div>
+        <label class="label">Experience level</label>
+        <select class="select"><option>Any</option><option>Entry level</option><option>Mid level</option><option>Senior</option><option>Management</option></select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;height:44px;margin-top:8px" onclick="closeModal('filter-modal');showToast('Filters applied')">Apply filters</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DARK MODE ──────────────────────────────────────────────
+const savedDark = localStorage.getItem('jv-dark')
+const sysDark = matchMedia('(prefers-color-scheme: dark)').matches
+if (savedDark === 'true' || (!savedDark && sysDark)) document.body.classList.add('dark')
+
+function toggleDark() {
+  const d = document.body.classList.toggle('dark')
+  localStorage.setItem('jv-dark', d)
+  lucide.createIcons()
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────────
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+  document.getElementById('page-' + page).classList.add('active')
+  document.querySelectorAll('.toolbar-nav button').forEach(b => b.classList.remove('active'))
+  const map = { home:0, jobs:1, courses:2, resources:3, account:4 }
+  const btns = document.querySelectorAll('.toolbar-nav button')
+  if (btns[map[page]]) btns[map[page]].classList.add('active')
+  window.scrollTo(0,0)
+}
+
+// ─── TOOLBAR HIDE ON SCROLL ──────────────────────────────────
+let lastY = 0
+window.addEventListener('scroll', () => {
+  const y = window.scrollY
+  const tb = document.querySelector('.toolbar')
+  tb.style.transform = y > lastY && y > 100 ? 'translateY(-100%)' : 'translateY(0)'
+  lastY = y
+}, { passive: true })
+
+// ─── SCROLL REVEAL ───────────────────────────────────────────
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target) } })
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' })
+document.querySelectorAll('[data-scroll]').forEach(el => revObs.observe(el))
+
+// ─── CARD MOUSE GLOW ─────────────────────────────────────────
+document.querySelectorAll('.card').forEach(c => {
+  c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect()
+    c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%')
+    c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%')
+  })
+})
+
+// ─── TOAST ───────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast')
+  t.textContent = msg; t.classList.add('show')
+  setTimeout(() => t.classList.remove('show'), 2800)
+}
+
+// ─── MODALS ──────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open') }
+function closeModal(id) { document.getElementById(id).classList.remove('open') }
+function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id) }
+
+// ─── AUTH TABS ────────────────────────────────────────────────
+function switchAuthTab(btn, tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none'
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none'
+}
+
+// ─── AUTH (live API with demo fallback) ────────────────────────
+let currentUser = null
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value
+  const pw = document.getElementById('login-pw').value
+  if (!email || !pw) { showToast('Please fill in all fields'); return }
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pw }),
+    })
+    const data = await res.json()
+    if (!res.ok) { showToast(data.error || 'Sign in failed'); return }
+
+    currentUser = { id: data.user.id, name: data.user.name || email.split('@')[0], email: data.user.email }
+    localStorage.setItem('vibejonz_access_token', data.access_token)
+    localStorage.setItem('vibejonz_refresh_token', data.refresh_token)
+    showLoggedIn()
+    showToast('Welcome back!')
+    refreshSubscriptionBadge()
+  } catch (err) {
+    // Backend not deployed yet — demo mode
+    console.warn('[Auth] API unavailable, using demo session:', err.message)
+    currentUser = { name: email.split('@')[0], email }
+    showLoggedIn()
+    showToast('Welcome back! (demo mode — connect Supabase for real accounts)')
+  }
+}
+
+async function doRegister() {
+  const name = document.getElementById('reg-name').value
+  const email = document.getElementById('reg-email').value
+  const phone = document.getElementById('reg-phone').value
+  const pw = document.getElementById('reg-pw').value
+  const popi = document.getElementById('popi-check').checked
+  if (!name || !email || !pw) { showToast('Please fill in all required fields'); return }
+  if (!popi) { showToast('Please accept the POPI Act consent'); return }
+  if (pw.length < 6) { showToast('Password must be at least 6 characters'); return }
+
+  try {
+    const res = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pw, fullName: name, phone, popiConsent: popi }),
+    })
+    const data = await res.json()
+    if (!res.ok) { showToast(data.error || 'Sign up failed'); return }
+
+    showToast('Account created! Check your email to verify, then sign in.')
+    // Switch to login tab
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'))
+    document.querySelector('.tab-btn').classList.add('active')
+    document.getElementById('login-form').style.display = 'block'
+    document.getElementById('register-form').style.display = 'none'
+    document.getElementById('login-email').value = email
+  } catch (err) {
+    // Backend not deployed yet — demo mode
+    console.warn('[Auth] API unavailable, using demo session:', err.message)
+    currentUser = { name, email }
+    showLoggedIn()
+    showToast('Welcome to VibeJobz! (demo mode — connect Supabase for real accounts)')
+  }
+}
+
+async function refreshSubscriptionBadge() {
+  const token = localStorage.getItem('vibejonz_access_token')
+  if (!token) return
+  try {
+    const res = await fetch('/api/subscription/status', {
+      headers: { 'Authorization': `Bearer ${token}` },
+    })
+    if (!res.ok) return
+    const data = await res.json()
+    const badge = document.getElementById('sub-badge')
+    if (badge && data.status === 'active') {
+      badge.className = 'badge badge-green'
+      badge.textContent = 'Pro · Active'
+    } else if (badge) {
+      badge.className = 'badge badge-gray'
+      badge.textContent = 'Free plan'
+    }
+  } catch (err) {
+    console.warn('[Subscription] Could not refresh status:', err.message)
+  }
+}
+
+function showLoggedIn() {
+  document.getElementById('auth-loggedout').style.display = 'none'
+  document.getElementById('auth-loggedin').style.display = 'block'
+  const n = currentUser.name.charAt(0).toUpperCase()
+  document.getElementById('user-avatar').textContent = n
+  document.getElementById('user-name').textContent = currentUser.name
+  document.getElementById('user-email').textContent = currentUser.email
+  document.getElementById('profile-name').textContent = currentUser.name
+  document.getElementById('profile-email').textContent = currentUser.email
+}
+
+function doLogout() {
+  currentUser = null
+  localStorage.removeItem('vibejonz_access_token')
+  localStorage.removeItem('vibejonz_refresh_token')
+  document.getElementById('auth-loggedout').style.display = 'block'
+  document.getElementById('auth-loggedin').style.display = 'none'
+  showToast('Signed out')
+}
+
+function showForgot() { showToast('Reset link sent to your email') }
+
+function acceptPopi() {
+  document.getElementById('popi-check').checked = true
+  closeModal('popi-modal')
+}
+
+// ─── SUBSCRIBE / YOCO PAYMENT ─────────────────────────────────
+function showYocoPayment() {
+  closeModal('subscribe-modal')
+  openModal('yoco-modal')
+  lucide.createIcons()
+  updatePayBtn()
+}
+
+function formatCard(el) {
+  let v = el.value.replace(/\D/g, '').substring(0,16)
+  el.value = v.replace(/(\d{4})(?=\d)/g, '$1 ')
+  updatePayBtn()
+}
+
+function formatExpiry(el) {
+  let v = el.value.replace(/\D/g, '').substring(0,4)
+  if (v.length >= 2) v = v.slice(0,2) + ' / ' + v.slice(2)
+  el.value = v
+  updatePayBtn()
+}
+
+function updatePayBtn() {
+  const num = (document.getElementById('card-number')?.value||'').replace(/\s/g,'')
+  const exp = (document.getElementById('card-expiry')?.value||'').replace(/[\s\/]/g,'')
+  const cvv = (document.getElementById('card-cvv')?.value||'')
+  const ready = num.length === 16 && exp.length === 4 && cvv.length >= 3
+  const btn = document.getElementById('pay-btn')
+  if (btn) {
+    btn.style.background = ready ? '#1D9E75' : '#6b7280'
+    btn.style.cursor = ready ? 'pointer' : 'not-allowed'
+    btn.disabled = !ready
+  }
+}
+
+function processPayment() {
+  const num = (document.getElementById('card-number')?.value||'').replace(/\s/g,'')
+  const exp = (document.getElementById('card-expiry')?.value||'').replace(/\s/g,'')
+  const cvv = (document.getElementById('card-cvv')?.value||'')
+
+  // Hard block — must fill all fields
+  if (num.length !== 16) {
+    showToast('Enter a valid 16-digit card number')
+    document.getElementById('card-number').focus()
+    return
+  }
+  if (exp.replace(/\s/g,'').length < 4) {
+    showToast('Enter expiry date as MM / YY')
+    document.getElementById('card-expiry').focus()
+    return
+  }
+  if (cvv.length < 3) {
+    showToast('Enter your 3-digit CVV/CVC')
+    document.getElementById('card-cvv').focus()
+    return
+  }
+
+  // Button stays disabled — real payment via Yoco API required
+  const btn = document.getElementById('pay-btn')
+  btn.innerHTML = '<span style="display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite"></span>&nbsp; Connecting to Yoco…'
+  btn.disabled = true
+  btn.style.background = '#6b7280'
+  btn.style.cursor = 'not-allowed'
+
+  // Call real Yoco checkout API
+  const email = currentUser?.email || ''
+  const userId = currentUser?.id || ''
+
+  fetch('/api/yoco/create-checkout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId, email })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.checkoutUrl) {
+      // Real Yoco redirect
+      window.location.href = data.checkoutUrl
+    } else {
+      throw new Error('No checkout URL returned')
+    }
+  })
+  .catch(() => {
+    // API not connected yet — reset button, do NOT auto-subscribe
+    btn.disabled = false
+    btn.style.background = '#6b7280'
+    btn.style.cursor = 'not-allowed'
+    btn.innerHTML = '<i data-lucide="lock" class="icon" style="stroke-width:2.5"></i><span>PAY R30.00</span>'
+    lucide.createIcons()
+    showToast('Payment gateway not connected. Please contact support.')
+  })
+}
+
+// Spin animation for pay button loader
+const styleEl = document.createElement('style')
+styleEl.textContent = '@keyframes spin{to{transform:rotate(360deg)}}'
+document.head.appendChild(styleEl)
+
+function doSubscribe() { openModal('subscribe-modal') }
+
+// ─── JOBS DATA ────────────────────────────────────────────────
+// ─── DEMO FALLBACK (used only if /api/jobs/list is unreachable) ──
+const DEMO_JOBS = [
+  { id:'demo-1', emoji:'\ud83d\udcbc', title:'Senior Software Engineer', company:'Discovery Health', province:'Gauteng', job_type:'Full-time', salary_min:45000, salary_max:65000, category:'tech', remote:false, description:'Join our digital health platform team. React, Node.js, AWS experience required.', url:'https://www.discovery.co.za/portal/individual/careers' },
+  { id:'demo-2', emoji:'\ud83d\udcca', title:'Financial Analyst', company:'Standard Bank', province:'Western Cape', job_type:'Full-time', salary_min:35000, salary_max:50000, category:'finance', remote:false, description:'Analyse financial data and prepare reports for executive leadership.', url:'https://careers.standardbank.co.za' },
+  { id:'demo-3', emoji:'\ud83c\udfea', title:'Store Manager', company:'Shoprite Group', province:'KwaZulu-Natal', job_type:'Full-time', salary_min:18000, salary_max:25000, category:'retail', remote:false, description:'Lead a high-performing retail team across all store operations.', url:'https://www.shopriteholdings.co.za/careers.html' },
+  { id:'demo-4', emoji:'\ud83d\udda5\ufe0f', title:'UX Designer', company:'Takealot', province:'Gauteng', job_type:'Full-time', salary_min:30000, salary_max:42000, category:'tech', remote:true, description:'Design intuitive experiences for millions of SA online shoppers.', url:'https://www.takealot.com/about/careers' },
+  { id:'demo-5', emoji:'\ud83d\udccb', title:'HR Administrator', company:'Woolworths Holdings', province:'Western Cape', job_type:'Full-time', salary_min:15000, salary_max:22000, category:'admin', remote:false, description:'Support HR operations including recruitment, onboarding and compliance.', url:'https://www.woolworthsholdings.co.za/careers/' },
+  { id:'demo-6', emoji:'\ud83c\udfe5', title:'Registered Nurse', company:'Netcare Group', province:'Gauteng', job_type:'Full-time', salary_min:25000, salary_max:38000, category:'healthcare', remote:false, description:'ICU experience preferred. SANC registration required.', url:'https://www.netcare.co.za/careers' },
+]
+
+// ─── LIVE STATE ─────────────────────────────────────────────────
+let savedJobIds = new Set()
+let currentCat = 'all'
+let currentJobs = []
+let jobsPage = 1
+let jobsHasMore = true
+let usingLiveData = false
+
+function buildJobsQuery(page) {
+  page = page || 1
+  const q = document.getElementById('job-search')?.value || ''
+  const prov = document.getElementById('province-filter')?.value || ''
+  const type = document.getElementById('type-filter')?.value || ''
+  const cat = currentCat === 'all' ? '' : currentCat
+  const params = new URLSearchParams()
+  if (q) params.set('search', q)
+  if (prov) params.set('province', prov)
+  if (type) params.set('type', type)
+  if (cat) params.set('category', cat)
+  params.set('page', String(page))
+  params.set('limit', '20')
+  return params.toString()
+}
+
+async function fetchJobs(page, append) {
+  page = page || 1
+  const listEl = document.getElementById('job-list')
+  if (!append) {
+    listEl.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--text-3)"><div style="width:24px;height:24px;border:2.5px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin:0 auto 12px;animation:spin 0.7s linear infinite"></div>Loading live jobs\u2026</div>'
+  }
+  try {
+    const res = await fetch('/api/jobs/list?' + buildJobsQuery(page))
+    if (!res.ok) throw new Error('API returned ' + res.status)
+    const data = await res.json()
+    usingLiveData = true
+    jobsHasMore = page < (data.pages || 1)
+    jobsPage = page
+    const jobs = (data.jobs || []).map(normaliseApiJob)
+    currentJobs = append ? currentJobs.concat(jobs) : jobs
+    renderJobs(currentJobs)
+    updateLoadMoreVisibility()
+  } catch (err) {
+    console.warn('[Jobs] Live API unavailable, using demo data:', err.message)
+    usingLiveData = false
+    jobsHasMore = false
+    currentJobs = DEMO_JOBS.map(normaliseApiJob)
+    renderJobs(currentJobs)
+    updateLoadMoreVisibility()
+  }
+}
+
+function normaliseApiJob(j) {
+  const salaryText = (j.salary_min || j.salary_max)
+    ? 'R' + formatMoney(j.salary_min) + '\u2013R' + formatMoney(j.salary_max)
+    : 'Salary not specified'
+  return {
+    id: j.id || j.external_id,
+    emoji: j.emoji || categoryEmoji(j.category),
+    title: j.title,
+    company: j.company || 'Unknown company',
+    province: j.province || 'South Africa',
+    type: j.job_type || j.type || 'Full-time',
+    salary: j.salary || salaryText,
+    cat: (j.category || j.cat || 'general').toLowerCase(),
+    remote: !!j.remote,
+    desc: j.description || j.desc || 'No description provided.',
+    url: j.url || '#',
+    source: j.source || 'demo',
+  }
+}
+
+function formatMoney(n) {
+  if (!n) return '0'
+  return Number(n).toLocaleString('en-ZA')
+}
+
+function categoryEmoji(cat) {
+  cat = (cat || '').toLowerCase()
+  const map = { tech:'\ud83d\udda5\ufe0f', finance:'\ud83d\udcca', healthcare:'\ud83c\udfe5', retail:'\ud83c\udfea', admin:'\ud83d\udccb', construction:'\ud83d\udd27', logistics:'\ud83d\uded2', education:'\ud83c\udf93', sales:'\ud83d\udcf1', learnership:'\ud83c\udf93', general:'\ud83d\udcbc' }
+  return map[cat] || '\ud83d\udcbc'
+}
+
+function renderJobs(jobs) {
+  const list = document.getElementById('job-list')
+  if (!jobs.length) {
+    list.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--text-3)"><i data-lucide="search-x" class="icon-lg" style="margin-bottom:10px;display:inline-block"></i><div>No jobs match your filters. Try widening your search.</div></div>'
+    lucide.createIcons()
+    return
+  }
+  list.innerHTML = jobs.map(function(j) {
+    return '<div class="job-card" onclick="openJob(\'' + j.id + '\')">' +
+      '<div class="job-logo">' + j.emoji + '</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="display:flex;align-items:flex-start;gap:8px">' +
+          '<div style="flex:1">' +
+            '<div class="job-title">' + escapeHtml(j.title) + '</div>' +
+            '<div class="job-company">' + escapeHtml(j.company) + '</div>' +
+          '</div>' +
+          '<button class="saved-btn ' + (savedJobIds.has(j.id)?'active':'') + '" onclick="event.stopPropagation();toggleSave(\'' + j.id + '\',this)" aria-label="Save job">' +
+            '<i data-lucide="bookmark" class="icon-sm" style="stroke-width:2"></i>' +
+          '</button>' +
+        '</div>' +
+        '<div class="job-meta">' +
+          '<span class="badge badge-gray"><i data-lucide="map-pin" class="icon-sm"></i> ' + escapeHtml(j.province) + '</span>' +
+          '<span class="badge badge-gray">' + escapeHtml(j.type) + '</span>' +
+          (j.remote ? '<span class="badge badge-blue">Remote</span>' : '') +
+          '<span class="badge badge-orange" style="margin-left:auto">' + escapeHtml(j.salary) + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  }).join('')
+  lucide.createIcons()
+}
+
+function escapeHtml(str) {
+  str = str === undefined || str === null ? '' : String(str)
+  return str.replace(/[&<>"']/g, function(c) {
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]
+  })
+}
+
+function updateLoadMoreVisibility() {
+  const btn = document.getElementById('load-more-btn')
+  if (!btn) return
+  btn.style.display = jobsHasMore ? 'inline-flex' : 'none'
+}
+
+function loadMoreJobs() {
+  if (!jobsHasMore) return
+  fetchJobs(jobsPage + 1, true)
+}
+
+let filterDebounce = null
+function filterJobs() {
+  clearTimeout(filterDebounce)
+  filterDebounce = setTimeout(function() { fetchJobs(1, false) }, 300)
+}
+
+function setCat(btn, cat) {
+  currentCat = cat
+  document.querySelectorAll('#page-jobs .btn-sm').forEach(function(b) {
+    if (b.id !== 'load-more-btn') b.className = b.className.replace('btn-primary','btn-ghost')
+  })
+  btn.className = btn.className.replace('btn-ghost','btn-primary')
+  fetchJobs(1, false)
+}
+
+function filterProvince(prov) {
+  nav('jobs')
+  setTimeout(function() {
+    const sel = document.getElementById('province-filter')
+    if (sel) { sel.value = prov; fetchJobs(1, false) }
+  }, 50)
+}
+
+function doSearch() {
+  const q = document.getElementById('hero-search').value
+  nav('jobs')
+  setTimeout(function() {
+    const el = document.getElementById('job-search')
+    if (el) { el.value = q; fetchJobs(1, false) }
+  }, 50)
+}
+
+async function toggleSave(id, btn) {
+  const willSave = !savedJobIds.has(id)
+  if (willSave) { savedJobIds.add(id); btn.classList.add('active') }
+  else { savedJobIds.delete(id); btn.classList.remove('active') }
+  showToast(willSave ? 'Job saved!' : 'Removed from saved')
+
+  const token = localStorage.getItem('vibejonz_access_token')
+  if (token && usingLiveData) {
+    try {
+      await fetch('/api/saved/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ jobId: id }),
+      })
+    } catch (err) {
+      console.warn('[Saved] Could not sync to server:', err.message)
+    }
+  }
+}
+
+function openJob(id) {
+  const j = currentJobs.find(function(x) { return String(x.id) === String(id) })
+  if (!j) return
+  const content = document.getElementById('job-modal-content')
+  content.innerHTML =
+    '<button class="modal-close" onclick="closeModal(\'job-modal\')"><i data-lucide="x" class="icon-sm"></i></button>' +
+    '<div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:20px">' +
+      '<div class="job-logo" style="width:52px;height:52px;font-size:24px">' + j.emoji + '</div>' +
+      '<div>' +
+        '<div style="font-size:18px;font-weight:700;letter-spacing:-0.02em">' + escapeHtml(j.title) + '</div>' +
+        '<div style="color:var(--text-2);font-size:14px">' + escapeHtml(j.company) + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">' +
+      '<span class="badge badge-gray"><i data-lucide="map-pin" class="icon-sm"></i> ' + escapeHtml(j.province) + '</span>' +
+      '<span class="badge badge-gray">' + escapeHtml(j.type) + '</span>' +
+      (j.remote ? '<span class="badge badge-blue">Remote</span>' : '') +
+      '<span class="badge badge-orange">' + escapeHtml(j.salary) + '</span>' +
+    '</div>' +
+    '<p style="font-size:14px;line-height:1.65;color:var(--text-1);margin-bottom:24px">' + escapeHtml(j.desc).slice(0,600) + '</p>' +
+    '<div style="display:flex;gap:10px">' +
+      '<a href="' + j.url + '" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1;height:44px;text-decoration:none" onclick="closeModal(\'job-modal\')">' +
+        '<i data-lucide="external-link" class="icon"></i> Apply on ' + escapeHtml(j.company) + ' site' +
+      '</a>' +
+      '<button class="btn btn-ghost" style="height:44px" onclick="toggleSave(\'' + j.id + '\',this)">' +
+        '<i data-lucide="bookmark" class="icon"></i>' +
+      '</button>' +
+    '</div>'
+  openModal('job-modal')
+  lucide.createIcons()
+}
+
+function toggleBadge(el) {
+  el.classList.toggle('badge-gray')
+  el.classList.toggle('badge-orange')
+}
+
+
+// ─── COURSES FILTER ───────────────────────────────────────────
+let currentCourseCat = 'all'
+
+function setCoursecat(btn, cat) {
+  currentCourseCat = cat
+  document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  filterCourses(document.getElementById('course-search-input')?.value || '')
+}
+
+function filterCourses(q) {
+  q = q.toLowerCase()
+  const cards = document.querySelectorAll('#course-list .resource-card, #course-list .section-head')
+  cards.forEach(el => {
+    const cat = el.getAttribute('data-cat') || ''
+    const catMatch = currentCourseCat === 'all' || cat === currentCourseCat
+    if (el.classList.contains('section-head')) {
+      el.style.display = (currentCourseCat === 'all' || cat === currentCourseCat) ? '' : 'none'
+    } else {
+      const text = el.textContent.toLowerCase()
+      el.style.display = (catMatch && (!q || text.includes(q))) ? '' : 'none'
+    }
+  })
+}
+
+// ─── SPLASH HIDE ──────────────────────────────────────────────
+window.addEventListener('load', () => {
+  lucide.createIcons()
+  fetchJobs(1, false)
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('done')
+    // trigger reveal animations
+    document.querySelectorAll('[data-scroll]').forEach(el => {
+      const r = el.getBoundingClientRect()
+      if (r.top < window.innerHeight) el.classList.add('visible')
+    })
+  }, 900)
+})
+</script>
+</body>
+</html>

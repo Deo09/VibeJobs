@@ -1,0 +1,24 @@
+{
+  "name": "vibejobz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VibeJobz — South Africa Job Portal. Live jobs from Adzuna + JSearch synced to Supabase, Yoco subscriptions.",
+  "scripts": {
+    "test-sync": "node --experimental-vm-modules scripts/test-sync.js",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "next": "^14.2.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
