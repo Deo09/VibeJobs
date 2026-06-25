@@ -790,7 +790,7 @@ body.dark .toolbar {
       <div class="card" style="text-align:center;padding:32px;margin-bottom:20px">
         <div class="avatar-circle" id="user-avatar">D</div>
         <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em" id="user-name">Demo User</div>
-        <div style="font-size:13px;color:var(--text-2);margin-top:2px" id="user-email">demo@vibejonz.co.za</div>
+        <div style="font-size:13px;color:var(--text-2);margin-top:2px" id="user-email">vibejobz@gmail.com</div>
         <div style="margin-top:12px">
           <span class="badge badge-green" id="sub-badge">Pro · Active</span>
         </div>
@@ -812,8 +812,8 @@ body.dark .toolbar {
           <span class="info-value">14 July 2026</span>
         </div>
         <div style="display:flex;gap:8px;margin-top:16px">
-          <button class="btn btn-ghost" style="flex:1" onclick="showToast('Billing portal coming soon')">Manage billing</button>
-          <button class="btn btn-ghost" style="flex:1;color:#e55c00" onclick="showToast('Cancel requested — please email us at support@vibejonz.co.za')">Cancel plan</button>
+          <button class="btn btn-ghost" style="flex:1" onclick="manageBilling(onclick="manageBilling())">Manage billing</button>
+          <button class="btn btn-ghost" style="flex:1;color:#e55c00" onclick="cancelPlan()"onclick="cancelPlan()">Cancel plan</button>
         </div>
       </div>
 
@@ -2034,6 +2034,42 @@ window.addEventListener('load', () => {
     })
   }, 900)
 })
+
+async function manageBilling() {
+  const token = localStorage.getItem('vibejonz_access_token')
+  if (!token) { showToast('Please sign in first'); return }
+  try {
+    const res = await fetch('/api/yoco/billing', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+    const data = await res.json()
+    showToast(`Plan: ${data.plan} · Status: ${data.status} · Next billing: ${data.next_billing_date ? new Date(data.next_billing_date).toLocaleDateString() : 'N/A'}`)
+  } catch {
+    showToast('Could not load billing info')
+  }
+}
+
+async function cancelPlan() {
+  if (!confirm('Are you sure you want to cancel your subscription?')) return
+  const token = localStorage.getItem('vibejonz_access_token')
+  if (!token) { showToast('Please sign in first'); return }
+  try {
+    const res = await fetch('/api/yoco/cancel', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+    const data = await res.json()
+    if (data.success) {
+      showToast('Subscription cancelled successfully')
+      document.getElementById('sub-badge').textContent = 'Free plan'
+      document.getElementById('sub-badge').className = 'badge badge-gray'
+    } else {
+      showToast(data.error || 'Failed to cancel')
+    }
+  } catch {
+    showToast('Could not process cancellation')
+  }
+}
 </script>
 </body>
 </html>
