@@ -14,7 +14,7 @@
  * Replace the static JOBS array in index.html with this API call.
  */
 
-import { getJobs } from '../../lib/supabaseAdmin.js'
+import { getJobs } from '../../../lib/supabaseAdmin.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {

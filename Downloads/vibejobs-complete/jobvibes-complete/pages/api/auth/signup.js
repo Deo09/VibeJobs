@@ -3,7 +3,7 @@
  * POST /api/auth/signup
  * Body: { email, password, fullName, phone?, popiConsent }
  */
-import { supabaseAdmin } from '../../lib/supabaseAdmin.js'
+import { supabaseAdmin } from '../../../lib/supabaseAdmin.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })

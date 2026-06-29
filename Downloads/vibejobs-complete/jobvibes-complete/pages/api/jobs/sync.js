@@ -16,9 +16,9 @@
  *   6. Returns sync summary
  */
 
-import { fetchAllAdzunaJobs }  from '../../lib/adzuna.js'
-import { fetchAllJSearchJobs } from '../../lib/jsearch.js'
-import { upsertJobs, expireOldJobs } from '../../lib/supabaseAdmin.js'
+import { fetchAllAdzunaJobs }  from '../../../lib/adzuna.js'
+import { fetchAllJSearchJobs } from '../../../lib/jsearch.js'
+import { upsertJobs, expireOldJobs } from '../../../lib/supabaseAdmin.js'
 
 const CRON_SECRET = process.env.CRON_SECRET
 
